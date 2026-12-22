@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A three-year startup model you can take apart</title>
+<meta name="description" content="A working Excel model of an invented company: assumptions, 36 months, DCF, scenarios and key findings. Click any cell to see its formula.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2317415c'/%3E%3Cpath d='M7 12h18M7 19h18M14 7v18' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<meta property="og:title" content="A three-year startup model you can take apart">
+<meta property="og:image" content="https://juantorres29.github.io/startup-financial-model/summary.png">
+<style>
+:root {
+  --ink: #1d2b36; --soft: #566672; --line: #c9d2d9; --deep: #17415c; --desk: #e9eef2; --paper: #fff;
+  --feeds: #d5e8f5; --pick: #0f5c8a; --typed: #0000ff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.5 Arial, "Liberation Sans", Helvetica, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+header { display: grid; grid-template-columns: 1fr auto; gap: 12px 40px; align-items: end; padding: 40px 0 24px; }
+h1 { font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3rem); line-height: 1.08; letter-spacing: -.028em; margin: 0; max-width: 27ch; text-wrap: balance; }
+header p { grid-column: 1; margin: 0; max-width: 60ch; color: var(--soft); }
+a.get { grid-column: 2; grid-row: 1 / span 2; display: inline-block; background: var(--deep); color: #fff; font-weight: 700; text-decoration: none; padding: 14px 20px; border-radius: 6px; }
+a.get small { display: block; font-weight: 400; opacity: .85; font-size: .8125rem; }
+a.get:hover { background: #0f3147; }
+:focus-visible { outline: 3px solid var(--pick); outline-offset: 2px; }
+
+.book { background: var(--paper); border: 1px solid #aebbc5; border-radius: 8px; overflow: clip; box-shadow: 0 18px 40px -28px rgb(23 65 92 / .55); }
+.top { display: flex; border-bottom: 1px solid var(--line); align-items: stretch; background: #f6f9fb; }
+.cases { display: flex; padding: 8px; gap: 4px; border-left: 1px solid var(--line); align-items: center; }
+.cases label { position: relative; }
+.cases input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cases span { display: block; padding: 8px 14px; border-radius: 5px; font-size: .875rem; }
+.cases input:checked + span { background: var(--deep); color: #fff; font-weight: 700; }
+.cases input:not(:checked) + span:hover, .cases input:hover:not(:checked) + span { background: #dfe8ee; }
+.cases input:focus-visible + span { outline: 3px solid var(--pick); outline-offset: 2px; }
+.bar { flex: 1; display: grid; grid-template-columns: auto auto 1fr; min-width: 0; }
+.where { display: grid; place-items: center; width: 104px; font-weight: 700; font-size: .875rem; border-right: 1px solid var(--line); }
+.back { font: inherit; font-size: .875rem; border: 0; border-right: 1px solid var(--line); background: none; padding: 0 14px; color: var(--pick); cursor: pointer; }
+.back[hidden] { display: none; }
+.back:hover { background: #e4edf3; }
+.formula { grid-column: 3; padding: 11px 14px; font-size: .9375rem; line-height: 1.5; height: calc(4.5em + 22px); align-content: safe center; overflow: auto; overflow-wrap: anywhere; }
+.formula a { color: var(--pick); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+.formula a:hover { background: var(--feeds); }
+.formula em { font-style: normal; color: var(--soft); }
+
+.desk { display: flex; align-items: flex-start; }
+.grid { overflow: auto; max-height: min(70vh, 720px); flex: 1 1 auto; min-width: 0; outline-offset: -3px; }
+table { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13.4px; line-height: 1.3; cursor: cell; }
+thead th { position: sticky; top: 0; z-index: 3; }
+thead th, tbody th { background: #f0f4f7; color: #6a7a86; font-weight: 400; font-size: 11px; border-right: 1px solid #dfe6eb; border-bottom: 1px solid #dfe6eb; text-align: center; padding: 2px 0; user-select: none; }
+tbody th { position: sticky; left: 0; z-index: 2; }
+thead th:first-child { left: 0; z-index: 4; }
+td { padding: 1px 4px; white-space: pre; height: 19px; vertical-align: middle; position: relative; }
+td.wide > span { position: sticky; left: 46px; display: inline-block; white-space: normal; max-width: min(1000px, calc(100vw - 90px)); }
+.hold td:nth-child(2) { position: sticky; left: 38px; z-index: 1; background: #fff; box-shadow: -4px 0 #fff; }
+.hold tr.top6 td:nth-child(2) { background: var(--deep); box-shadow: -4px 0 var(--deep); }
+td.feeds { background: var(--feeds) !important; }
+td.on { box-shadow: inset 0 0 0 2px var(--pick); z-index: 1; }
+td.red { color: #b3261e !important; }
+td.fold { white-space: normal; }
+@media (prefers-reduced-motion: no-preference) { td.new { animation: new 1.1s ease-out; } @keyframes new { from { background-color: #ffe48a; } } }
+
+.charts { flex: 0 0 44%; padding: 26px 20px 12px 8px; display: grid; gap: 22px; }
+.charts[hidden] { display: none; }
+figure { margin: 0; }
+figcaption { font-weight: 700; font-size: .875rem; margin-bottom: 4px; }
+figcaption i { font-style: normal; font-weight: 400; color: var(--soft); margin-left: 12px; white-space: nowrap; }
+figcaption i::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; background: #9db8c9; vertical-align: -1px; }
+figcaption i + i::before { height: 3px; width: 16px; background: var(--deep); vertical-align: 3px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-size: 12px; fill: var(--soft); }
+svg text.say { fill: var(--ink); font-weight: 700; }
+
+.tabs { display: flex; overflow-x: auto; border-top: 1px solid var(--line); background: #f0f4f7; scrollbar-width: thin; }
+.tabs button { font: inherit; font-size: .9063rem; border: 0; border-right: 1px solid var(--line); background: none; padding: 12px 20px; color: var(--soft); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); background: #e4ebf0; }
+.tabs button[aria-selected=true] { background: #fff; color: var(--deep); font-weight: 700; box-shadow: inset 0 -3px var(--deep); }
+.tabs button:focus-visible { outline-offset: -3px; }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 48px; padding: 44px 0 20px; }
+.notes h2 { font-size: 1.125rem; margin: 0 0 6px; letter-spacing: -.01em; }
+.notes p { margin: 0; color: var(--soft); max-width: 52ch; }
+footer { border-top: 1px solid var(--line); padding: 18px 0 40px; color: var(--soft); font-size: .9063rem; }
+
+@media (max-width: 1080px) {
+  .desk { flex-direction: column; }
+  .grid { width: 100%; }
+  .charts { flex: none; width: 100%; padding: 18px 16px; }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 0 12px; }
+  header { grid-template-columns: 1fr; padding: 26px 4px 18px; }
+  a.get { grid-column: 1; grid-row: auto; justify-self: start; }
+  .top { flex-direction: column-reverse; }
+  .cases { border-left: 0; border-bottom: 1px solid var(--line); justify-content: space-between; }
+  .cases label { flex: 1; text-align: center; }
+  .where { width: 74px; }
+  td.wide > span { left: 42px; }
+  .grid td.label { white-space: normal; }
+  .grid.whole { max-height: none; overflow-x: hidden; }
+  .grid.whole table { font-size: 12px; }
+  .grid.whole .fold { font-size: 14px; padding-block: 6px; }
+  svg text { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>A three-year startup model you can take apart</h1>
+    <p>Choose a scenario and every figure, chart and finding follows. Click a cell to see the formula behind it, then click a reference to follow it. The company is invented. The workbook is real.</p>
+    <a class="get" href="three-year-model.xlsx" download>Download the Excel file<small>Seven tabs, 67 KB</small></a>
+  </header>
+
+  <main>
+    <section class="book" aria-label="The workbook">
+      <div class="top">
+        <div class="bar">
+          <output class="where" id="where" aria-live="polite"></output>
+          <button class="back" id="back" type="button" hidden>Back</button>
+          <div class="formula" id="formula" aria-live="polite" tabindex="0" aria-label="Formula of the chosen cell"></div>
+        </div>
+        <div class="cases" role="radiogroup" aria-label="Scenario" id="cases"></div>
+      </div>
+      <div class="desk">
+        <div class="grid" id="grid" tabindex="0" aria-label="Cells. Move with the arrow keys."></div>
+        <div class="charts" id="charts"></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Tabs of the workbook" id="tabs"></div>
+    </section>
+
+    <section class="notes">
+      <div>
+        <h2>One place to type</h2>
+        <p>Every assumption sits in one tab, with three values and a line that says where it came from. The rest are formulas, so a new number reaches the valuation by itself.</p>
+      </div>
+      <div>
+        <h2>Findings that rewrite themselves</h2>
+        <p>The five sentences in the summary are formulas too. Switch to Cautious: they say the money runs out in month 15, and how much is missing.</p>
+      </div>
+      <div>
+        <h2>Worked out twice</h2>
+        <p>The same plan was calculated a second time outside Excel. 408 figures compared across the three scenarios and the what-if tables, none different. Nine more checks live inside the workbook.</p>
+      </div>
+    </section>
+  </main>
+  <footer>Made by Juan Torres, data scientist. An example with invented figures, not financial advice.</footer>
+</div>
+<noscript><div class="wrap"><p>This page needs JavaScript to show the workbook. The Excel file above works without it.</p><img src="summary.png" alt="Summary of the model" width="100%"></div></noscript>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const data = await (await fetch('workbook.json')).json();
+const letter = n => n > 26 ? letter(Math.floor((n - 1) / 26)) + letter((n - 1) % 26 + 1) : String.fromCharCode(64 + n);
+const number = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
+const safe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const maps = data.sheets.map(s => new Map(s.cells.map(c => [c[0] + ',' + c[1], c])));
+const state = { sheet: 0, kase: 1, at: [17, 1], trail: [] };
+const shown = c => Array.isArray(c[2]) ? c[2][state.kase] : c[2];
+
+const css = document.createElement('style');
+css.textContent = data.looks.map(([bold, size, color, fill, align, over, under], i) =>
+  `.k${i}{${bold ? 'font-weight:700;' : ''}${size !== 10 ? `font-size:${(size * 1.34).toFixed(1)}px;` : ''}color:#${color};${fill ? `background:#${fill};box-shadow:1px 0 #${fill};` : ''}` +
+  `${align ? `text-align:${align};` : ''}${over ? 'border-top:1px solid #9fb0bd;' : ''}${under === 'medium' ? 'border-bottom:2px solid #c9d2d9;' : under ? 'border-bottom:1px solid #dde4e9;' : ''}}`).join('\n');
+document.head.append(css);
+
+function draw() {
+  const s = data.sheets[state.sheet], n = s.widths.length, small = innerWidth <= 760;
+  const whole = small && s.name === 'Summary';  // on a phone the summary fits the screen; the other tabs scroll
+  const width = (w, i) => whole ? (i ? 73 : Math.max($('grid').clientWidth - 38 - 3 * 73, 96)) : small ? (i ? Math.min(w * 7.1 + 6, 92) : 168) : w * 7.1 + 6;
+  $('grid').classList.toggle('whole', whole);
+  if (whole) s.widths.length = 4;
+  const wide = s.widths.map((w, i) => Math.round(width(w, i)));
+  let html = `<table role="grid" class="${s.name === 'Monthly' ? 'hold' : ''}" style="width:${38 + wide.reduce((a, b) => a + b)}px"><colgroup><col style="width:38px">${wide.map(w => `<col style="width:${w}px">`).join('')}</colgroup>`;
+  html += `<thead><tr><th></th>${s.widths.map((_, i) => `<th scope="col">${letter(i + 1)}</th>`).join('')}</tr></thead><tbody>`;
+  for (let r = 1; r <= s.rows; r++) {
+    const tall = s.tall[r] ? ` style="height:${Math.round(s.tall[r] * 1.34)}px"` : '';
+    html += `<tr${tall}${s.name === 'Monthly' && r >= 4 && r <= 6 ? ' class="top6"' : ''}><th scope="row">${r}</th>`;
+    for (let c = 1; c <= n; c++) {
+      const cell = maps[state.sheet].get(r + ',' + c);
+      const at = `data-at="${r},${c}"`;
+      if (!cell) { html += `<td ${at}></td>`; continue; }
+      const look = data.looks[cell[3]], text = shown(cell);
+      const alone = c === 1 && r <= 3;
+      const span = alone ? n : cell[5] || 1;
+      const right = c > 1 && !look[4] && (cell[4] || /^[(€\-+\d]/.test(text));
+      const names = ['k' + cell[3], look[7] || cell[5] ? 'fold' : '', alone ? 'wide' : '', c === 1 && !alone ? 'label' : '', look[8] && text.startsWith('(') ? 'red' : ''].filter(Boolean).join(' ');
+      html += `<td ${at} class="${names}"${span > 1 ? ` colspan="${span}"` : ''}${right ? ' style="text-align:right"' : ''}>${alone ? `<span>${safe(text)}</span>` : safe(text)}</td>`;
+      c += span - 1;
+    }
+    html += '</tr>';
+  }
+  $('grid').innerHTML = html + '</tbody></table>';
+  $('charts').hidden = s.name !== 'Summary';
+  if (s.name === 'Summary') charts();
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.textContent === s.name), b.tabIndex = b.textContent === s.name ? 0 : -1;
+}
+
+const spot = (r, c) => $('grid').querySelector(`[data-at="${r},${c}"]`);
+const REF = /(?:([A-Z][a-z]+)!)?\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?|\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g;
+
+function references(formula) {
+  const found = [];
+  formula.replace(/"[^"]*"/g, s => ' '.repeat(s.length)).replace(REF, (whole, sheet, c1, r1, c2, r2, i) => {
+    let target = whole;
+    if (!r1) {
+      if (!Object.hasOwn(data.names, whole)) return whole;
+      [, sheet, c1, r1, c2, r2] = data.names[whole].match(/^(\w+)!([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/);
+    }
+    found.push({ i, length: whole.length, sheet: sheet ? data.sheets.findIndex(s => s.name === sheet) : state.sheet,
+      from: [+r1, number(c1)], to: [+(r2 || r1), number(c2 || c1)] });
+    return whole;
+  });
+  return found;
+}
+
+function choose(r, c, move = true) {
+  state.at = [r, c];
+  for (const x of $('grid').querySelectorAll('.on, .feeds')) x.classList.remove('on', 'feeds');
+  const here = spot(r, c), cell = maps[state.sheet].get(r + ',' + c);
+  here?.classList.add('on');
+  if (move) here?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('where').textContent = letter(c) + r;
+  const formula = cell && cell[4];
+  if (!formula) {
+    const typed = cell && data.looks[cell[3]][2] === '0000FF' && shown(cell);
+    $('formula').innerHTML = !cell ? '' : typed ? `${safe(shown(cell).trim())} <em>&nbsp; Typed here. Change it in Excel and everything follows.</em>` : safe(shown(cell).trim());
+    return;
+  }
+  const refs = references(formula);
+  let html = '', at = 0;
+  refs.forEach((x, k) => { html += safe(formula.slice(at, x.i)) + `<a tabindex="0" role="button" data-k="${k}">${safe(formula.slice(x.i, x.i + x.length))}</a>`; at = x.i + x.length; });
+  $('formula').innerHTML = html + safe(formula.slice(at));
+  $('formula').scrollTop = 0;
+  for (const link of $('formula').querySelectorAll('a')) {
+    const go = () => { const x = refs[link.dataset.k]; state.trail.push([state.sheet, ...state.at]); visit(x.sheet, ...x.from); };
+    link.onclick = go;
+    link.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  }
+  for (const x of refs) if (x.sheet === state.sheet)
+    for (let i = x.from[0]; i <= x.to[0]; i++) for (let j = x.from[1]; j <= x.to[1]; j++) spot(i, j)?.classList.add('feeds');
+}
+
+function visit(sheet, r, c) {
+  if (sheet !== state.sheet) { state.sheet = sheet; draw(); $('grid').scrollTo(0, 0); }
+  choose(r, c);
+  $('back').hidden = !state.trail.length;
+}
+
+function change(kase) {
+  const before = state.kase;
+  state.kase = kase;
+  for (const cell of data.sheets[state.sheet].cells) {
+    if (!Array.isArray(cell[2]) || cell[2][before] === cell[2][kase]) continue;
+    const td = spot(cell[0], cell[1]);
+    if (!td) continue;
+    (td.querySelector('span') || td).textContent = cell[2][kase];
+    td.classList.toggle('red', data.looks[cell[3]][8] && cell[2][kase].startsWith('('));
+    td.classList.remove('new'); void td.offsetWidth; td.classList.add('new');
+  }
+  if (data.sheets[state.sheet].name === 'Summary') charts();
+  choose(...state.at, false);
+}
+
+function charts() {
+  const { sales, ebitda, cash } = data.lines[data.cases[state.kase]];
+  const W = 560, H = 230, left = 52, bottom = 26, top = 12;
+  const month = i => new Date(2027, i).toLocaleString('en-GB', { month: 'short', year: '2-digit' });
+  const euros = v => (v < 0 ? '-' : '') + '€' + Math.abs(Math.round(v / 1000)) + 'k';
+  const frame = (low, high) => {
+    const step = [1e4, 2e4, 25e3, 5e4, 1e5, 2e5, 25e4].find(s => (high - low) / s <= 5.5) || 5e5;
+    const a = Math.floor(low / step) * step, b = Math.ceil(high / step) * step;
+    const y = v => top + (b - v) / (b - a) * (H - top - bottom), x = i => left + (i + .5) * (W - left - 6) / 36;
+    let g = '';
+    for (let v = a; v <= b; v += step) g += `<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#8295a3' : '#e1e8ed'}"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${euros(v)}</text>`;
+    for (let i = 0; i < 36; i += 6) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? 'middle' : 'start'}" ${i ? '' : `dx="-6"`}>${month(i)}</text>`;
+    return { x, y, g };
+  };
+  const path = (v, f) => v.map((p, i) => (i ? 'L' : 'M') + f.x(i).toFixed(1) + ' ' + f.y(p).toFixed(1)).join('');
+  const one = frame(Math.min(0, ...ebitda), Math.max(...sales)), w = (W - left) / 36 * .68;
+  const two = frame(Math.min(0, ...cash), Math.max(...cash));
+  const least = cash.indexOf(Math.min(...cash)), out = cash.findIndex(v => v < 0);
+  const mark = out < 0 ? least : out, words = out < 0 ? `Lowest: ${euros(cash[least])} in month ${least + 1}` : `Runs out in month ${out + 1}`;
+  const right = mark > 20, py = two.y(cash[mark]);
+  $('charts').innerHTML = `
+    <figure><figcaption>Each month <i>Sales</i><i>Operating profit</i></figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales grow from ${euros(sales[0])} to ${euros(sales[35])} a month; operating profit goes from ${euros(ebitda[0])} to ${euros(ebitda[35])}.">${one.g}
+      ${sales.map((v, i) => `<rect x="${(one.x(i) - w / 2).toFixed(1)}" y="${one.y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(one.y(0) - one.y(v)).toFixed(1)}" fill="#9db8c9"><title>${month(i)}: sales ${euros(v)}, operating profit ${euros(ebitda[i])}</title></rect>`).join('')}
+      <path d="${path(ebitda, one)}" fill="none" stroke="#17415c" stroke-width="2.6" stroke-linejoin="round"/></svg></figure>
+    <figure><figcaption>Cash in the bank</figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cash in the bank. ${words}.">${two.g}
+      <path d="${path(cash, two)}" fill="none" stroke="#0f7b5f" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="${two.x(mark)}" x2="${two.x(mark)}" y1="${top + 14}" y2="${py - 7}" stroke="#8295a3"/>
+      <circle cx="${two.x(mark)}" cy="${py}" r="5" fill="#fff" stroke="${out < 0 ? '#0f7b5f' : '#b3261e'}" stroke-width="2.6"/>
+      <text class="say" x="${two.x(mark) + (right ? -7 : 7)}" y="${top + 22}" text-anchor="${right ? 'end' : 'start'}">${words}</text></svg></figure>`;
+}
+
+$('cases').innerHTML = data.cases.map((c, i) => `<label><input type="radio" name="case" value="${i}" ${i === state.kase ? 'checked' : ''}><span>${c}</span></label>`).join('');
+$('cases').onchange = e => change(+e.target.value);
+$('tabs').innerHTML = data.sheets.map(s => `<button role="tab" type="button">${s.name}</button>`).join('');
+$('tabs').onclick = e => { const i = [...$('tabs').children].indexOf(e.target); if (i >= 0) { state.trail = []; state.sheet = i; draw(); $('grid').scrollTo(0, 0); choose(...({ Summary: [17, 1], Scenarios: [12, 3], Assumptions: [10, 3], Monthly: [30, 3], Yearly: [27, 4], Valuation: [10, 2], Checks: [5, 2] })[data.sheets[i].name], false); $('back').hidden = true; } };
+$('tabs').onkeydown = e => { const all = [...$('tabs').children], i = all.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key]; if (all[to]) { all[to].focus(); all[to].click(); } };
+$('back').onclick = () => { const [s, r, c] = state.trail.pop(); visit(s, r, c); };
+$('grid').onclick = e => { const td = e.target.closest('td'); if (td) choose(...td.dataset.at.split(',').map(Number), false); };
+$('grid').onkeydown = e => {
+  const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  let [r, c] = state.at;
+  const s = data.sheets[state.sheet];
+  do { r += step[0]; c += step[1]; } while (r >= 1 && r <= s.rows && c >= 1 && c <= s.widths.length && !maps[state.sheet].has(r + ',' + c));
+  if (spot(r, c)) choose(r, c);
+};
+let was = innerWidth <= 760;
+addEventListener('resize', () => { const is = innerWidth <= 760; if (is !== was) { was = is; draw(); choose(...state.at, false); } });
+draw();
+choose(...state.at, false);
+</script>
+</body>
+</html>
